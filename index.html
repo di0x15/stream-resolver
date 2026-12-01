@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Stream Resolver V0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#19212c;--line:#354254;--text:#eef4fb;--muted:#aab8c9;--accent:#79e3c4;--dark:#102922;--warn:#ffcf81;--error:#ffaaaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button,select,.button{min-height:48px}button,.button,select,textarea,input{border:1px solid var(--line);border-radius:10px}button,.button{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:10px 15px;background:#253143;color:var(--text);font-weight:650;text-decoration:none;cursor:pointer;white-space:normal}button:hover,.button:hover{border-color:var(--accent)}button:disabled,.button[aria-disabled=true]{opacity:.45;cursor:not-allowed;pointer-events:none}button.primary{background:var(--accent);color:var(--dark);border-color:var(--accent)}button:focus,select:focus,textarea:focus,input:focus,a:focus,summary:focus,video:focus{outline:3px solid var(--accent);outline-offset:3px}a{color:var(--accent)}textarea,select{width:100%;background:#101722;color:var(--text);padding:11px 13px}textarea{resize:vertical;overflow-wrap:anywhere;min-height:88px;display:block;line-height:1.5}textarea[readonly]{background:#111b26}label{display:block;font-weight:650;margin-bottom:6px}.wrap{max-width:1240px;margin:auto;padding:30px 24px 48px}.header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:0 0 22px}.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border:1px solid #458573;border-radius:13px;display:grid;place-items:center;background:#16392f;color:var(--accent);flex:none}.mark svg{width:23px;height:23px}h1{font-size:clamp(1.45rem,3vw,2.15rem);line-height:1.2;margin:0;letter-spacing:-.03em}h2{font-size:1.1rem;margin:0 0 14px;line-height:1.3}p{margin:0 0 10px}.subtitle{color:var(--muted);margin:9px 0 0}.version{font-size:.85rem;font-weight:700;letter-spacing:.04em;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 12px;white-space:nowrap}.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}.card{border:1px solid var(--line);border-radius:17px;background:var(--panel);padding:20px;min-width:0}.stack{display:grid;gap:18px;min-width:0}.field{margin:0 0 15px}.small{font-size:.9rem;color:var(--muted);margin:7px 0 0}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.row>*{flex:0 1 auto}.selects{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:9px;align-items:start;font-weight:500;margin:5px 0 15px}.check input{accent-color:var(--accent);width:20px;height:20px;flex:none;margin-top:3px}.notice{border-left:3px solid var(--line);background:#131c27;padding:10px 12px;border-radius:5px;overflow-wrap:anywhere;white-space:pre-line}.notice[data-kind=ok]{border-color:var(--accent);color:var(--accent)}.notice[data-kind=warn]{border-color:var(--warn);color:var(--warn)}.notice[data-kind=error]{border-color:var(--error);color:var(--error)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{border-radius:999px;background:#273849;font-size:.85rem;padding:4px 10px;color:var(--text);white-space:nowrap}.screen{overflow:hidden;border:1px solid var(--line);border-radius:11px;background:#090c11;aspect-ratio:16/9;position:relative;display:grid;place-items:center}.screen video{width:100%;height:100%;display:block;background:#090c11;object-fit:contain}.player-actions{margin-top:12px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.meta div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;overflow-wrap:anywhere}.meta dt{color:var(--muted);font-size:.83rem}.meta dd{margin:0;font-weight:650}.logs{max-height:190px;overflow:auto;border:1px solid var(--line);background:#101722;border-radius:9px;padding:10px;list-style:none;margin:10px 0 0;font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}.logs li+li{margin-top:5px}.logs time{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:8px}.footer{color:var(--muted);font-size:.9rem;margin:20px 1px}.footer a{white-space:normal}.details{border-top:1px solid var(--line);margin-top:15px;padding-top:11px}.details summary{cursor:pointer;color:var(--accent);font-weight:650}.details p{margin:8px 0}.test-output{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font-size:.9rem}.full{width:100%}[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.wrap{max-width:720px}.header{margin-bottom:16px}}
+@media(max-width:530px){.wrap{padding:16px 13px 28px}.card{padding:15px;border-radius:13px}.header{gap:8px}.brand{gap:9px}.mark{width:38px;height:38px}.version{padding:4px 8px}.selects{grid-template-columns:1fr}.row>button,.row>.button{flex:1 1 115px}.meta{grid-template-columns:1fr 1fr}.subtitle{font-size:.92rem}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="header">
+    <div><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m10 8 6 4-6 4z"/></svg></span><h1>Stream Resolver</h1></div><p class="subtitle">直接媒体解析 · 原生浏览器播放 · 本地诊断</p></div>
+    <span class="version">V0.1</span>
+  </header>
+  <div class="grid">
+    <div class="stack">
+      <section class="card" aria-labelledby="sourceTitle">
+        <h2 id="sourceTitle">01 · 媒体来源</h2>
+        <div class="field"><label for="inputUrl">媒体 URL 或授权包装 URL</label><textarea id="inputUrl" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="https://example.com/video.m3u8?..." aria-describedby="sourceHelp"></textarea><p class="small" id="sourceHelp">仅支持完整的 HTTP(S) URL；不读取外部网页、脚本或登录信息。</p></div>
+        <div class="selects">
+          <div class="field"><label for="mode">输入类型</label><select id="mode"><option value="direct">直接媒体 URL</option><option value="wrapper">授权包装 URL</option></select></div>
+          <div class="field"><label for="format">媒体格式</label><select id="format"><option value="auto">自动（按扩展名）</option><option value="hls">HLS / M3U8</option><option value="mp4">MP4 / M4V</option><option value="webm">WebM</option><option value="ogg">Ogg 视频</option><option value="mp3">MP3</option><option value="aac">AAC / M4A</option></select></div>
+        </div>
+        <div id="wrapperFields" hidden>
+          <div class="field"><label for="param">媒体链接所在参数</label><select id="param"><option>url</option><option>src</option><option>file</option><option>media</option><option>source</option></select><p class="small">只解析明确指定的一层参数。含查询参数的内层 URL 必须完整 URL 编码。</p></div>
+        </div>
+        <label class="check"><input id="permission" type="checkbox"><span>我有权直接访问和独立播放此媒体（不依赖原站特殊登录、DRM 或访问限制）。</span></label>
+        <div class="row"><button id="resolve" class="primary" type="button">解析链接</button><button id="clear" type="button">清空</button></div>
+        <p class="small">解析本身不发起网络请求。请勿粘贴他人的私密链接或将带签名的链接公开分享。</p>
+        <div class="details"><p class="small">公开测试样例</p><div class="row"><button type="button" id="apple">Apple HLS</button><button type="button" id="mp4">MDN MP4</button><button type="button" id="mock">模拟包装（不联网）</button></div></div>
+      </section>
+      <section class="card" aria-labelledby="resultTitle">
+        <div class="section-head"><h2 id="resultTitle">02 · 解析结果</h2><span class="pill" id="formatBadge">未解析</span></div>
+        <div id="resultStatus" class="notice" role="status" aria-live="polite">等待输入媒体 URL。</div>
+        <div class="field" style="margin-top:14px"><label for="outputUrl">最终媒体链接</label><textarea id="outputUrl" rows="3" readonly spellcheck="false" placeholder="解析后显示原样保留的媒体地址"></textarea><p class="small">不重新拼接查询参数、不变更签名、不追加时间戳。浏览器在发送请求时仍可能执行其标准 URL 处理。</p></div>
+        <div class="row"><button id="copy" type="button" disabled>复制链接</button><a id="open" class="button" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-disabled="true" tabindex="-1">直接打开</a></div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card" aria-labelledby="playerTitle">
+        <div class="section-head"><h2 id="playerTitle">03 · 原生播放器</h2><span class="pill" id="playBadge">待机</span></div>
+        <div class="screen"><video id="video" controls playsinline preload="none" aria-label="媒体播放器"></video></div>
+        <div class="row player-actions"><button id="play" class="primary" type="button" disabled>加载并播放</button><button id="reload" type="button" disabled>重载媒体</button><button id="stop" type="button" disabled>停止</button></div>
+        <div id="playStatus" class="notice" style="margin-top:12px" role="status" aria-live="polite">解析后选择「加载并播放」。Safari 可使用原生 HLS、全屏、音量等控件（依设备而定）。</div>
+        <dl class="meta"><div><dt>原生 HLS 能力</dt><dd id="hlsCap">检测中</dd></div><div><dt>当前媒体</dt><dd id="mediaInfo">—</dd></div><div><dt>视频尺寸</dt><dd id="resolution">—</dd></div><div><dt>时长</dt><dd id="duration">—</dd></div></dl>
+      </section>
+      <section class="card" aria-labelledby="diagnoseTitle">
+        <div class="section-head"><h2 id="diagnoseTitle">04 · 诊断</h2><button id="clearLog" type="button">清除日志</button></div>
+        <p class="small">浏览器能力与媒体事件，仅本页记录。不探测网页，不发 HEAD 请求，不打印含签名的 URL。</p>
+        <ul id="logs" class="logs" aria-label="诊断日志" aria-live="off"></ul>
+        <details class="details"><summary>常见问题与本地自检</summary><p>HLS 在 Safari 中通常可以原生播放；不支持原生 HLS 的浏览器不使用额外 JS 播放器。MP4 也取决于具体编码与设备。</p><p>若出现网络错误，可能是链接失效、签名到期、访问权限、HTTPS 混合内容、媒体编码或服务器对跨域请求的限制；浏览器事件通常无法返回真实 HTTP 状态码。本工具不会绕过这些限制。</p><p>模拟自检只运行 URL 解析逻辑，不访问任何测试地址。</p><button id="selftest" type="button">运行本地解析自检</button><div id="testOutput" class="test-output" role="status"></div></details>
+      </section>
+    </div>
+  </div>
+  <footer class="footer">仅用于有明确独立播放权的媒体。无后端、无依赖、无持久化记录。样例来源：<a href="https://developer.apple.com/streaming/examples/" target="_blank" rel="noopener noreferrer">Apple Streaming Examples</a> · <a href="https://interactive-examples.mdn.mozilla.net/pages/tabbed/video.html" target="_blank" rel="noopener noreferrer">MDN CC0 视频示例</a>。</footer>
+</main>
+<script>
+(function(){
+'use strict';
+var APPLE='https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8';
+var MP4='https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+var MOCK_MEDIA='https://media.example.invalid/stream.m3u8?sig=Ab%2fC%2B+Z%3D&expires=9999999999&x=1&x=2';
+var MOCK='https://player.example.invalid/watch?url='+encodeURIComponent(MOCK_MEDIA)+'&layout=tv';
+var FORMATS={hls:{label:'HLS / M3U8',mime:'application/vnd.apple.mpegurl'},mp4:{label:'MP4 / M4V',mime:'video/mp4'},webm:{label:'WebM',mime:'video/webm'},ogg:{label:'Ogg 视频',mime:'video/ogg'},mp3:{label:'MP3',mime:'audio/mpeg'},aac:{label:'AAC / M4A',mime:'audio/mp4'}};
+var KEYS=['url','src','file','media','source'];
+function fail(message){throw new Error(message);}
+function validateURL(raw){
+  if(typeof raw!=='string'||!raw||raw.length>32768)fail('请输入有效 URL（最长 32768 字符）。');
+  if(/[\s\u0000-\u001f\u007f\\]/.test(raw)||/%(?![a-f0-9]{2})/i.test(raw))fail('URL 包含空白、反斜线、控制字符或不完整的百分号编码。');
+  if(!/^https?:\/\/[^/]/i.test(raw))fail('只接受完整的 http:// 或 https:// URL。');
+  var parsed;try{parsed=new URL(raw);}catch(e){fail('URL 格式无效。');}
+  if(!/^https?:$/.test(parsed.protocol)||!parsed.hostname||parsed.username||parsed.password||/^https?:\/\/[^/?#]*@/i.test(raw))fail('URL 必须为 HTTP(S)，且不得包含用户名或密码。');
+  return parsed;
+}
+function detect(parsed){var path=parsed.pathname.toLowerCase();if(/\.m3u8$/.test(path))return 'hls';if(/\.(mp4|m4v)$/.test(path))return 'mp4';if(/\.webm$/.test(path))return 'webm';if(/\.(ogv|ogg)$/.test(path))return 'ogg';if(/\.mp3$/.test(path))return 'mp3';if(/\.(aac|m4a)$/.test(path))return 'aac';return ''}
+function resolveURL(input,mode,key,choice){
+  var outer=input.trim(),parsed=validateURL(outer),raw=outer,method='直接 URL';
+  if(mode==='wrapper'){
+    if(KEYS.indexOf(key)<0)fail('请选择受支持的包装参数。');
+    var queryAt=outer.indexOf('?'),hashAt=outer.indexOf('#');
+    if(queryAt<0||(hashAt>=0&&hashAt<queryAt))fail('包装 URL 缺少查询参数。');
+    var query=outer.slice(queryAt+1,hashAt<0?undefined:hashAt),parts=query.split('&'),matches=[];
+    parts.forEach(function(part){var eq=part.indexOf('=');if(eq<0)return;var name;try{name=decodeURIComponent(part.slice(0,eq));}catch(e){fail('包装参数名称编码无效。');}if(name===key)matches.push(part.slice(eq+1));});
+    if(matches.length!==1||!matches[0])fail('包装 URL 必须有且只有一个非空的 '+key+' 参数。');
+    var value=matches[0];
+    if(/^https?%3a%2f%2f/i.test(value)&&/^[A-Za-z0-9_.!~*'()%\-]+$/.test(value)){try{raw=decodeURIComponent(value);}catch(e){fail('内层 URL 编码无效。');}}
+    else if(/^https?:\/\//i.test(value)&&!/[?#%]/.test(value)&&parts.length===1&&hashAt<0)raw=value;
+    else fail('请将内层完整 URL 进行一次 URL 编码；不接受未编码的查询串、片段或多重编码。');
+    parsed=validateURL(raw);method='授权包装参数 '+key+'（仅一层）';
+  }else if(mode!=='direct')fail('输入类型无效。');
+  var found=detect(parsed),format=choice==='auto'?found:choice;
+  if(!format||!FORMATS[format])fail('无法仅从路径识别媒体格式。若已确认是直接媒体地址，请手动指定格式。');
+  if(found&&choice!=='auto'&&found!==choice)fail('手动选择的格式与 URL 扩展名不一致。');
+  if(!found&&/\.(html?|php|aspx?|jsp)$/i.test(parsed.pathname))fail('链接似乎指向网页而不是直接媒体。本工具不读取网页内容。');
+  return {url:raw,scheme:parsed.protocol,format:format,method:method,manual:!found,simulation:/\.invalid$/i.test(parsed.hostname)};
+}
+var $=function(id){return document.getElementById(id);};
+var video=$('video'),active=null,loaded=false,attempt=0,watchdog=null,logs=$('logs'),lastEvent='',copyEpoch=0;
+function status(id,msg,kind){var el=$(id);el.textContent=msg;el.setAttribute('data-kind',kind||'');}
+function log(msg){var li=document.createElement('li'),t=document.createElement('time');t.textContent=new Date().toLocaleTimeString();li.appendChild(t);li.appendChild(document.createTextNode(msg));logs.appendChild(li);while(logs.children.length>35)logs.removeChild(logs.firstChild);logs.scrollTop=logs.scrollHeight;}
+function hlsCapability(){return video.canPlayType('application/vnd.apple.mpegurl')||video.canPlayType('application/x-mpegURL')||'';}
+function nativeCapability(format){return format==='hls'?hlsCapability():video.canPlayType(FORMATS[format].mime);}
+function mixed(record){return location.protocol==='https:'&&record.scheme==='http:';}
+function unavailable(record){return record.simulation||mixed(record)||(record.format==='hls'&&!hlsCapability());}
+function sync(){var ready=!!active,canPlay=ready&&!unavailable(active);$('copy').disabled=!ready;$('play').disabled=!canPlay;$('reload').disabled=!canPlay||!loaded;$('stop').disabled=!loaded;var open=$('open');if(ready&&!active.simulation){open.setAttribute('href',active.url);open.setAttribute('aria-disabled','false');open.removeAttribute('tabindex');}else{open.removeAttribute('href');open.setAttribute('aria-disabled','true');open.setAttribute('tabindex','-1');}}
+function clearTimer(){if(watchdog!==null){clearTimeout(watchdog);watchdog=null;}}
+function resetVideo(){attempt++;clearTimer();loaded=false;lastEvent='';video.pause();video.removeAttribute('src');video.load();$('playBadge').textContent='待机';$('resolution').textContent='—';$('duration').textContent='—';sync();}
+function invalidate(){copyEpoch++;active=null;resetVideo();$('outputUrl').value='';$('formatBadge').textContent='未解析';$('mediaInfo').textContent='—';status('resultStatus','输入已变更，请重新解析。');status('playStatus','等待解析有效媒体。');}
+function parseCurrent(){
+  invalidate();
+  if(!$('permission').checked){status('resultStatus','请先确认你有权独立播放该媒体。','error');return;}
+  try{active=resolveURL($('inputUrl').value,$('mode').value,$('param').value,$('format').value);}catch(e){status('resultStatus',e.message,'error');log('解析拒绝：'+e.message);return;}
+  $('outputUrl').value=active.url;$('formatBadge').textContent=FORMATS[active.format].label;$('mediaInfo').textContent=FORMATS[active.format].label;
+  var message=active.method+' · '+(active.manual?'手动指定格式（未检测媒体内容）':'按路径识别格式')+'。链接原样保留。';
+  if(active.scheme==='http:')message+='\n注意：此地址使用 HTTP，传输未加密。';
+  status('resultStatus',message,active.scheme==='http:'?'warn':'ok');
+  if(active.simulation)status('playStatus','模拟地址使用 .invalid 保留域名；不会打开或发起媒体请求，可用于检查签名保留。','warn');
+  else if(mixed(active))status('playStatus','当前页面为 HTTPS，HTTP 媒体可能被浏览器阻止或自动升级。为避免改变地址，不进行内嵌加载；可复制或直接打开原链接。','warn');
+  else if(active.format==='hls'&&!hlsCapability())status('playStatus','此浏览器未报告原生 HLS 支持。请使用支持 HLS 的 Safari 或其他兼容浏览器；也可直接打开链接。','warn');
+  else if(!nativeCapability(active.format))status('playStatus','浏览器未报告此 MIME 类型支持，仍可尝试原生播放；实际编码可能不兼容。','warn');
+  else status('playStatus','已就绪。选择「加载并播放」开始；仅此时浏览器才请求媒体。','ok');
+  log('解析成功：'+FORMATS[active.format].label+'；'+active.method+'；未发起网络请求。');sync();
+}
+function updateMeta(){if(!loaded)return;var d=video.duration;$('duration').textContent=d===Infinity?'直播 / 不定时长':isFinite(d)&&d>=0?Math.floor(d/60)+':'+('0'+Math.floor(d%60)).slice(-2):'—';$('resolution').textContent=video.videoWidth&&video.videoHeight?video.videoWidth+' × '+video.videoHeight:'—';}
+function playback(kind,message,badge){status('playStatus',message,kind);$('playBadge').textContent=badge;}
+function loadMedia(reload){if(!active||unavailable(active))return;resetVideo();loaded=true;var id=++attempt;playback('','正在请求媒体…','加载中');log(reload?'重载同一媒体地址，不修改查询参数。':'开始原生媒体请求。');video.src=active.url;video.load();sync();watchdog=setTimeout(function(){if(loaded&&id===attempt&&video.readyState<2&&!video.error){playback('warn','等待媒体超过 15 秒。可继续等待，或使用重载；请检查网络与授权。','等待中');log('媒体等待超过 15 秒。');}},15000);
+  var promise;try{promise=video.play();}catch(e){if(id===attempt)playback('warn','浏览器未能开始播放，请尝试原生播放键。','待播放');return;}
+  if(promise&&typeof promise.catch==='function')promise.catch(function(e){if(id!==attempt||!loaded||video.error)return;if(e.name==='NotAllowedError')playback('warn','浏览器限制程序启动，请点击视频原生播放键。','待播放');else if(e.name!=='AbortError')playback('warn','浏览器暂未开始播放，可查看诊断或尝试原生播放键。','待播放');log('播放请求未完成：'+(e.name||'浏览器限制'));});
+}
+function eventMessage(name,msg,badge,kind){if(!loaded||lastEvent===name)return;lastEvent=name;log(msg);if(badge)playback(kind||'',msg,badge);}
+video.addEventListener('loadedmetadata',function(){if(!loaded)return;updateMeta();log('已读取媒体元数据。');});
+video.addEventListener('durationchange',updateMeta);video.addEventListener('resize',updateMeta);
+video.addEventListener('canplay',function(){if(!loaded)return;clearTimer();updateMeta();eventMessage('canplay','媒体已可播放。',video.paused?'就绪':'播放中','ok');});
+video.addEventListener('playing',function(){if(!loaded)return;clearTimer();eventMessage('playing','正在播放。','播放中','ok');});
+video.addEventListener('waiting',function(){eventMessage('waiting','正在缓冲，等待更多媒体数据。','缓冲中','warn');});
+video.addEventListener('stalled',function(){eventMessage('stalled','媒体传输暂时停滞，请检查网络或链接。','缓冲中','warn');});
+video.addEventListener('pause',function(){if(loaded&&video.paused&&!video.error&&video.readyState>0&&!video.ended)eventMessage('pause','已暂停。','暂停');});
+video.addEventListener('ended',function(){if(loaded){clearTimer();eventMessage('ended','播放结束。','已结束','ok');}});
+video.addEventListener('error',function(){if(!loaded||!video.error)return;clearTimer();var code=video.error.code,texts={1:'媒体加载被中止。',2:'网络或媒体访问失败（可能是链接过期、权限或服务器问题）。',3:'媒体解码失败（可能是编码或媒体损坏）。',4:'媒体源不可用或浏览器不支持此格式。'};playback('error',(texts[code]||'媒体加载失败。')+' 浏览器未提供可靠的 HTTP 状态；请核对原授权地址，不会自动绕过限制。','失败');log('媒体错误代码 '+code+'：'+(texts[code]||'未知错误'));});
+$('resolve').addEventListener('click',parseCurrent);$('play').addEventListener('click',function(){loadMedia(false);});$('reload').addEventListener('click',function(){loadMedia(true);});$('stop').addEventListener('click',function(){resetVideo();status('playStatus','已停止并释放媒体源。');log('已停止媒体。');});
+['inputUrl','mode','format','param','permission'].forEach(function(id){$(id).addEventListener(id==='inputUrl'?'input':'change',function(){ $('wrapperFields').hidden=$('mode').value!=='wrapper';invalidate();});});
+$('clear').addEventListener('click',function(){$('inputUrl').value='';$('mode').value='direct';$('format').value='auto';$('param').value='url';$('wrapperFields').hidden=true;$('permission').checked=false;invalidate();status('resultStatus','等待输入媒体 URL。');$('inputUrl').focus();});
+function fill(url,mode){$('inputUrl').value=url;$('mode').value=mode;$('format').value='auto';$('param').value='url';$('permission').checked=false;$('wrapperFields').hidden=mode!=='wrapper';invalidate();status('resultStatus','已填入示例，请确认授权后解析。');$('permission').focus();}
+$('apple').addEventListener('click',function(){fill(APPLE,'direct');});$('mp4').addEventListener('click',function(){fill(MP4,'direct');});$('mock').addEventListener('click',function(){fill(MOCK,'wrapper');});
+function manualCopy(text){var box=$('outputUrl');box.focus();box.select();box.setSelectionRange(0,text.length);try{if(document.execCommand&&document.execCommand('copy'))return true;}catch(e){}return false;}
+$('copy').addEventListener('click',function(){if(!active)return;var value=active.url,id=++copyEpoch;function report(ok){if(id!==copyEpoch)return;status('resultStatus',ok?'已复制完整媒体链接。':'已选中链接，请使用系统复制功能。',ok?'ok':'warn');}function fallback(){if(id!==copyEpoch)return;report(manualCopy(value));}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){report(true);},fallback);}else fallback();});
+$('open').addEventListener('click',function(e){if(!active||active.simulation){e.preventDefault();return;}log('通过浏览器直接打开媒体 URL（未记录地址）。');});
+$('clearLog').addEventListener('click',function(){logs.textContent='';});
+function runTests(){
+  var cases=[
+    ['Apple HLS',function(){var o=resolveURL(APPLE,'direct','url','auto');return o.url===APPLE&&o.format==='hls';}],
+    ['MDN MP4',function(){var o=resolveURL(MP4,'direct','url','auto');return o.url===MP4&&o.format==='mp4';}],
+    ['签名 / + / % / 重复键 / 参数顺序',function(){return resolveURL(MOCK,'wrapper','url','auto').url===MOCK_MEDIA;}],
+    ['直接 URL 不误拆内部 url 参数',function(){var s='https://media.example.invalid/a.mp4?url=x&sig=a%2B+b';return resolveURL(s,'direct','url','auto').url===s;}],
+    ['扩展名大小写及片段',function(){return resolveURL('https://media.example.invalid/A.MP4?sig=1#t=2','direct','url','auto').format==='mp4';}],
+    ['手动指定无扩展名媒体',function(){return resolveURL('https://media.example.invalid/asset?sig=A%2B','direct','url','hls').manual;}],
+    ['安全拒绝非 HTTP(S)',function(){return rejected('javascript:alert(1)','direct','url','mp4');}],
+    ['安全拒绝用户名密码',function(){return rejected('https://u:p@media.example.invalid/a.mp4','direct','url','auto');}],
+    ['拒绝重复包装参数',function(){return rejected(MOCK+'&url='+encodeURIComponent(MOCK_MEDIA),'wrapper','url','auto');}],
+    ['拒绝未编码内层查询串',function(){return rejected('https://p.example.invalid/?url='+MOCK_MEDIA,'wrapper','url','auto');}],
+    ['拒绝双重编码',function(){return rejected('https://p.example.invalid/?url='+encodeURIComponent(encodeURIComponent(MOCK_MEDIA)),'wrapper','url','auto');}],
+    ['拒绝网页和递归包装',function(){return rejected('https://p.example.invalid/watch?url='+encodeURIComponent(MOCK),'wrapper','url','auto')&&rejected('https://p.example.invalid/play.html','direct','url','mp4');}],
+    ['拒绝不完整百分号编码',function(){return rejected('https://media.example.invalid/a.mp4?sig=%ZZ','direct','url','auto');}],
+    ['无扩展名自动模式不猜测',function(){return rejected('https://media.example.invalid/asset?type=mp4','direct','url','auto');}],
+    ['媒体格式不一致时拒绝',function(){return rejected(MP4,'direct','url','hls');}],
+    ['模拟域名识别',function(){return resolveURL(MOCK,'wrapper','url','auto').simulation;}],
+    ['包装参数 src 及单次解码',function(){return resolveURL('https://p.example.invalid/?src='+encodeURIComponent(MOCK_MEDIA),'wrapper','src','auto').url===MOCK_MEDIA;}],
+    ['拒绝含未编码片段的内层 URL',function(){return rejected('https://p.example.invalid/?url=https://media.example.invalid/a.mp4#t=10','wrapper','url','auto');}],
+    ['拒绝混合编码的内层 URL',function(){return rejected('https://p.example.invalid/?url=https%3A%2F%2Fmedia.example.invalid%2Fa.mp4?sig=1','wrapper','url','auto');}],
+    ['接受无查询串的简单包装 URL',function(){return resolveURL('https://p.example.invalid/?url=https://media.example.invalid/a.mp4','wrapper','url','auto').url==='https://media.example.invalid/a.mp4';}]
+  ];var passed=0,lines=[];cases.forEach(function(c){var ok=false;try{ok=!!c[1]();}catch(e){}if(ok)passed++;lines.push((ok?'✓ ':'✗ ')+c[0]);});return {passed:passed,total:cases.length,lines:lines};
+}
+function rejected(s,m,k,c){try{resolveURL(s,m,k,c);return false;}catch(e){return true;}}
+$('selftest').addEventListener('click',function(){var result=runTests();$('testOutput').textContent=result.passed+'/'+result.total+' 项通过\n'+result.lines.join('\n');log('本地自检：'+result.passed+'/'+result.total+' 项通过（未联网）。');});
+$('hlsCap').textContent=hlsCapability()?'浏览器报告支持（'+hlsCapability()+'）':'未报告支持';log('页面就绪；原生 HLS：'+(hlsCapability()||'未报告支持')+'。');sync();
+})();
+</script>
+</body>
+</html>
